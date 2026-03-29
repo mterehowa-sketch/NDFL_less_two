@@ -369,6 +369,30 @@
       transform: scale(1.1);
     }
 
+    /* Подсказка под полем ввода */
+    .field-hint {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Сетка полей «доход по месяцам» */
+    .month-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .month-cell label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
     .buttons {
       display: flex;
       gap: 12px;
@@ -636,7 +660,7 @@
           <article class="feature-card">
             <h3 class="feature-card-title">Месяц или год</h3>
             <p class="feature-card-text">
-              Введите привычный месячный доход или сразу годовой — пересчёт в год выполняется автоматически.
+              Один показатель в месяц, двенадцать отдельных полей по месяцам или сразу годовая сумма — как удобнее вести учёт.
             </p>
           </article>
           <article class="feature-card">
@@ -656,8 +680,8 @@
           <div class="badge">Инструмент планирования</div>
           <h2 id="calculator-title">Калькулятор расчёта НДФЛ</h2>
           <p class="subtitle">
-            Прогрессивная шкала для резидентов РФ. Считайте по месячному или годовому доходу, смотрите налог,
-            сумму «на руки» и разбивку по ставкам.
+            Прогрессивная шкала для резидентов РФ. Вводите фиксированный месячный доход, суммы по каждому месяцу
+            или год в целом — затем налог, «на руки» и разбивка по ставкам.
           </p>
         </div>
 
@@ -671,7 +695,11 @@
           <div class="radio-group">
             <label class="radio-option">
               <input type="radio" name="incomeMode" value="monthly" checked />
-              <span>Месячный доход</span>
+              <span>Одинаковый месячный доход</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="incomeMode" value="bymonth" />
+              <span>По месяцам (12 полей)</span>
             </label>
             <label class="radio-option">
               <input type="radio" name="incomeMode" value="yearly" />
@@ -680,8 +708,9 @@
           </div>
         </div>
 
-        <div class="field">
-          <label class="label" for="incomeInput">Сумма дохода, ₽</label>
+        <!-- Одно поле: месячная или годовая сумма в зависимости от режима -->
+        <div class="field" id="incomeSinglePanel">
+          <label class="label" for="incomeInput" id="incomeSingleLabel">Сумма дохода за месяц, ₽</label>
           <input
             id="incomeInput"
             type="number"
@@ -689,6 +718,67 @@
             step="0.01"
             placeholder="Например: 250000"
           />
+          <p class="field-hint" id="incomeSingleHint">
+            Значение умножается на 12 для перевода в годовой доход.
+          </p>
+        </div>
+
+        <!-- Двенадцать полей: пусто = нет дохода за этот месяц -->
+        <div class="field" id="incomeByMonthPanel" hidden>
+          <span class="label">Доход по месяцам, ₽</span>
+          <p class="field-hint">
+            Укажите сумму за каждый месяц. Пустое поле считается нулём — если дохода не было, оставьте его пустым.
+          </p>
+          <div class="month-inputs-grid" role="group" aria-label="Доход по месяцам года">
+            <div class="month-cell">
+              <label for="incomeMonth1">Янв.</label>
+              <input id="incomeMonth1" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth2">Фев.</label>
+              <input id="incomeMonth2" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth3">Мар.</label>
+              <input id="incomeMonth3" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth4">Апр.</label>
+              <input id="incomeMonth4" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth5">Май</label>
+              <input id="incomeMonth5" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth6">Июн.</label>
+              <input id="incomeMonth6" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth7">Июл.</label>
+              <input id="incomeMonth7" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth8">Авг.</label>
+              <input id="incomeMonth8" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth9">Сен.</label>
+              <input id="incomeMonth9" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth10">Окт.</label>
+              <input id="incomeMonth10" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth11">Ноя.</label>
+              <input id="incomeMonth11" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+            <div class="month-cell">
+              <label for="incomeMonth12">Дек.</label>
+              <input id="incomeMonth12" class="month-income" type="number" min="0" step="0.01" placeholder="—" />
+            </div>
+          </div>
         </div>
 
         <div class="field">
@@ -720,10 +810,10 @@
 
         <div class="note">
           <strong>Как работает калькулятор:</strong><br />
-          1. Вы вводите месячный или годовой доход.<br />
-          2. При необходимости указываете годовые вычеты.<br />
-          3. Калькулятор переводит доход в годовую базу и считает налог по ступеням прогрессивной шкалы.<br />
-          4. Вы видите сумму налога, чистый доход и детализацию по каждой ставке.
+          1. Выберите формат: одинаковый ежемесячный доход, ввод по каждому месяцу отдельно или сумму за год.<br />
+          2. При необходимости укажите годовые вычеты.<br />
+          3. Калькулятор суммирует годовой доход, вычитает вычеты и считает НДФЛ по ступеням прогрессивной шкалы.<br />
+          4. В результатах — налог, чистый доход и детализация по ставкам (средние в месяц — как 1/12 от года).
         </div>
       </div>
 
@@ -897,8 +987,8 @@
       ============================================
 
       Логика:
-      - Пользователь вводит доход: месячный или годовой.
-      - Доход приводится к годовому значению.
+      - Пользователь вводит доход: одинаковый месячный, по 12 месяцам отдельно или годовой.
+      - Доход приводится к годовому значению (сумма месяцев или ввод как задано).
       - Из годового дохода вычитаются налоговые вычеты.
       - Полученная налоговая база облагается по прогрессивной шкале.
 
@@ -955,12 +1045,74 @@
 
     /**
      * Получить выбранный режим ввода:
-     * monthly = месячный доход
-     * yearly = годовой доход
+     * monthly — один показатель за месяц (×12);
+     * bymonth — до 12 полей, пусто = 0;
+     * yearly — один показатель за год.
      */
     function getIncomeMode() {
       const selected = document.querySelector('input[name="incomeMode"]:checked');
       return selected ? selected.value : 'monthly';
+    }
+
+    const MONTH_COUNT = 12;
+
+    /**
+     * Показывает либо одно поле суммы, либо сетку месяцев в зависимости от radio.
+     */
+    function updateIncomeModeUI() {
+      const m = getIncomeMode();
+      const singlePanel = document.getElementById('incomeSinglePanel');
+      const byMonthPanel = document.getElementById('incomeByMonthPanel');
+      const singleLabel = document.getElementById('incomeSingleLabel');
+      const singleHint = document.getElementById('incomeSingleHint');
+
+      if (!singlePanel || !byMonthPanel) return;
+
+      if (m === 'bymonth') {
+        singlePanel.hidden = true;
+        byMonthPanel.hidden = false;
+        return;
+      }
+
+      singlePanel.hidden = false;
+      byMonthPanel.hidden = true;
+
+      if (m === 'monthly') {
+        singleLabel.textContent = 'Сумма дохода за месяц, ₽';
+        singleHint.textContent =
+          'Значение умножается на 12 для перевода в годовой доход.';
+      } else {
+        singleLabel.textContent = 'Сумма дохода за год, ₽';
+        singleHint.textContent = 'Вся сумма учитывается как годовой доход.';
+      }
+    }
+
+    /**
+     * Годовой доход как сумма 12 полей; пустое поле трактуется как 0 ₽.
+     * @returns {{ annualIncome?: number, error?: string }}
+     */
+    function getAnnualIncomeFromMonthlyFields() {
+      let sum = 0;
+      for (let i = 1; i <= MONTH_COUNT; i++) {
+        const el = document.getElementById('incomeMonth' + i);
+        if (!el) continue;
+        const raw = String(el.value).trim();
+        if (raw === '') continue;
+        const v = parseFloat(raw.replace(',', '.'));
+        if (Number.isNaN(v) || v < 0) {
+          return {
+            error: 'Проверьте суммы по месяцам: допустимы только неотрицательные числа.'
+          };
+        }
+        sum += v;
+      }
+      if (sum <= 0) {
+        return {
+          error:
+            'Укажите доход хотя бы за один месяц или выберите другой формат ввода.'
+        };
+      }
+      return { annualIncome: sum };
     }
 
     /**
@@ -1026,26 +1178,32 @@
     function calculateTax() {
       hideError();
 
-      const incomeValue = parseFloat(document.getElementById('incomeInput').value);
       const deductionValue = parseFloat(document.getElementById('deductionInput').value) || 0;
       const roundMode = parseInt(document.getElementById('roundMode').value, 10);
       const incomeMode = getIncomeMode();
-
-      // Базовые проверки валидности
-      if (isNaN(incomeValue) || incomeValue < 0) {
-        showError('Пожалуйста, введите корректную сумму дохода.');
-        return;
-      }
 
       if (deductionValue < 0) {
         showError('Сумма вычетов не может быть отрицательной.');
         return;
       }
 
-      // Приводим доход к годовому виду
-      const annualIncome = incomeMode === 'monthly'
-        ? incomeValue * 12
-        : incomeValue;
+      let annualIncome;
+
+      if (incomeMode === 'bymonth') {
+        const fromMonths = getAnnualIncomeFromMonthlyFields();
+        if (fromMonths.error) {
+          showError(fromMonths.error);
+          return;
+        }
+        annualIncome = fromMonths.annualIncome;
+      } else {
+        const incomeValue = parseFloat(document.getElementById('incomeInput').value);
+        if (Number.isNaN(incomeValue) || incomeValue < 0) {
+          showError('Пожалуйста, введите корректную сумму дохода.');
+          return;
+        }
+        annualIncome = incomeMode === 'monthly' ? incomeValue * 12 : incomeValue;
+      }
 
       // База не может быть меньше нуля
       const taxBase = Math.max(annualIncome - deductionValue, 0);
@@ -1101,9 +1259,15 @@
      */
     function resetCalculator() {
       document.getElementById('incomeInput').value = '';
+      for (let i = 1; i <= MONTH_COUNT; i++) {
+        const el = document.getElementById('incomeMonth' + i);
+        if (el) el.value = '';
+      }
       document.getElementById('deductionInput').value = '0';
       document.getElementById('roundMode').value = '2';
       document.querySelector('input[name="incomeMode"][value="monthly"]').checked = true;
+
+      updateIncomeModeUI();
 
       hideError();
 
@@ -1142,6 +1306,11 @@
         themeBtn.addEventListener('click', toggleTheme);
       }
     })();
+
+    updateIncomeModeUI();
+    document.querySelectorAll('input[name="incomeMode"]').forEach(function (radio) {
+      radio.addEventListener('change', updateIncomeModeUI);
+    });
   </script>
 </body>
 </html>
