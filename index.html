@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<!-- data-theme: light | dark — переключается кнопкой внизу справа и скриптом (см. ниже) -->
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Бесплатный калькулятор НДФЛ по прогрессивной шкале для ИП и самозанятых: месячный и годовой доход, вычеты, детализация по ставкам. Работает в браузере без установки."
+  />
+  <title>НДФЛ для ИП — калькулятор и лендинг</title>
+  <style>
+    /*
+      Цветовые схемы: светлая и тёмная.
+      Переключение через атрибут data-theme на элементе <html> (см. скрипт внизу страницы).
+    */
+    :root,
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --bg-gradient-start: #eef4ff;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ee;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --success: #0f766e;
+      --danger: #b91c1c;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --input-bg: #ffffff;
+      --radio-hover-bg: #f8fbff;
+      --result-box-bg: #fbfdff;
+      --table-header-bg: #f8fbff;
+      --note-bg: #f8fbff;
+      --btn-secondary-bg: #eef2f7;
+      --btn-secondary-hover: #e5eaf2;
+      --focus-ring: rgba(29, 78, 216, 0.12);
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --badge-bg: #e0edff;
+      --badge-text: #1e3a8a;
+      --theme-toggle-bg: #ffffff;
+      --theme-toggle-border: #dbe3ee;
+      --theme-toggle-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --bg-gradient-start: #151c28;
+      --card: #1a2332;
+      --text: #e8eef5;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-dark: #60a5fa;
+      --success: #2dd4bf;
+      --danger: #f87171;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --input-bg: #0f172a;
+      --radio-hover-bg: #1e293b;
+      --result-box-bg: #0f172a;
+      --table-header-bg: #1e293b;
+      --note-bg: #1e293b;
+      --btn-secondary-bg: #1e293b;
+      --btn-secondary-hover: #334155;
+      --focus-ring: rgba(59, 130, 246, 0.25);
+      --error-bg: #450a0a;
+      --error-border: #991b1b;
+      --badge-bg: #1e3a5f;
+      --badge-text: #93c5fd;
+      --theme-toggle-bg: #1e293b;
+      --theme-toggle-border: #475569;
+      --theme-toggle-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    /* Шапка: липкая панель с навигацией по якорям */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 0;
+    }
+
+    .site-logo {
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .site-logo:hover {
+      color: var(--primary);
+    }
+
+    .site-nav {
+      display: flex;
+      gap: 8px 20px;
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .site-nav a:hover {
+      color: var(--primary);
+    }
+
+    /* Герой (приветственный экран) */
+    .hero {
+      padding: 48px 0 44px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(165deg, var(--bg-gradient-start) 0%, var(--bg) 50%, var(--bg) 100%);
+    }
+
+    .hero-inner {
+      max-width: 720px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 4.2vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Сетка преимуществ под лендингом */
+    .features {
+      padding: 44px 0 40px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.25;
+    }
+
+    .section-subtitle {
+      margin: 0 0 28px;
+      max-width: 640px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .feature-card-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+    }
+
+    .feature-card-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .calculator-section {
+      padding: 20px 0 40px;
+    }
+
+    .calculator-section h2 {
+      font-size: 28px;
+    }
+
+    .about-section {
+      padding-bottom: 48px;
+    }
+
+    .site-footer {
+      margin-top: auto;
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 40%, var(--bg));
+    }
+
+    .site-footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .site-footer-copy,
+    .site-footer-meta {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .site-footer a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .title-block {
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 22px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+      transition: 0.2s ease;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--focus-ring);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .radio-option {
+      flex: 1 1 220px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--input-bg);
+      transition: 0.2s ease;
+    }
+
+    .radio-option:hover {
+      border-color: var(--primary);
+      background: var(--radio-hover-bg);
+    }
+
+    .radio-option input {
+      margin: 0;
+      transform: scale(1.1);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button,
+    a.btn-primary,
+    a.btn-secondary {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    a.btn-primary,
+    a.btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--btn-secondary-bg);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-secondary-hover);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .result-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--result-box-bg);
+    }
+
+    .result-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .result-value.small {
+      font-size: 20px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--table-header-bg);
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--note-bg);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Вспомогательный класс для подписей в таблице (замена инлайнового color) */
+    .td-muted {
+      color: var(--muted);
+    }
+
+    .alert {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .alert.error {
+      display: none;
+      background: var(--error-bg);
+      color: var(--danger);
+      border: 1px solid var(--error-border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      margin-bottom: 10px;
+    }
+
+    /*
+      Плавающая кнопка темы: правый нижний угол экрана.
+      Не перекрывает контент снизу благодаря отступу страницы и position: fixed.
+    */
+    .theme-toggle {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1000;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--theme-toggle-border);
+      background: var(--theme-toggle-bg);
+      color: var(--text);
+      box-shadow: var(--theme-toggle-shadow);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      line-height: 1;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.06);
+      box-shadow: var(--shadow);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+    }
+
+    .theme-toggle .icon-dark {
+      display: none;
+    }
+
+    html[data-theme="dark"] .theme-toggle .icon-light {
+      display: none;
+    }
+
+    html[data-theme="dark"] .theme-toggle .icon-dark {
+      display: inline;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 920px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Верхняя панель: бренд и якорная навигация по странице -->
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a href="#hero" class="site-logo">НДФЛ для ИП</a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="#hero">Главная</a>
+        <a href="#features">Возможности</a>
+        <a href="#calculator">Калькулятор</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Лендинг: краткое ценностное предложение и кнопки к калькулятору -->
+    <section id="hero" class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-inner">
+          <p class="badge">Бесплатно · в браузере · без регистрации</p>
+          <h1 id="hero-title">Оцените НДФЛ по прогрессивной шкале за пару кликов</h1>
+          <p class="hero-lead">
+            Сервис для индивидуальных предпринимателей и самозанятых, которые планируют доход и хотят быстро
+            оценить сумму налога резидента РФ — с учётом вычетов и детализации по ставкам.
+          </p>
+          <div class="hero-actions">
+            <a href="#calculator" class="btn-primary">Перейти к расчёту</a>
+            <a href="#features" class="btn-secondary">Что входит в расчёт</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Три тезиса о возможностях перед формой -->
+    <section id="features" class="features" aria-labelledby="features-title">
+      <div class="container">
+        <h2 id="features-title" class="section-title">Что вы получаете</h2>
+        <p class="section-subtitle">
+          Один экран — форма, итоги и таблица по диапазонам. После загрузки страницы расчёт можно делать без сети.
+        </p>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3 class="feature-card-title">Прогрессивная шкала</h3>
+            <p class="feature-card-text">
+              Ставки 13–22&nbsp;% применяются по частям налоговой базы, как при годовом исчислении.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3 class="feature-card-title">Месяц или год</h3>
+            <p class="feature-card-text">
+              Введите привычный месячный доход или сразу годовой — пересчёт в год выполняется автоматически.
+            </p>
+          </article>
+          <article class="feature-card">
+            <h3 class="feature-card-title">Вычеты и округление</h3>
+            <p class="feature-card-text">
+              Укажите годовые вычеты и выберите отображение сумм до копеек или до рублей.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блок калькулятора: исходная форма и результаты -->
+    <section id="calculator" class="calculator-section" aria-labelledby="calculator-title">
+      <div class="container">
+        <div class="title-block">
+          <div class="badge">Инструмент планирования</div>
+          <h2 id="calculator-title">Калькулятор расчёта НДФЛ</h2>
+          <p class="subtitle">
+            Прогрессивная шкала для резидентов РФ. Считайте по месячному или годовому доходу, смотрите налог,
+            сумму «на руки» и разбивку по ставкам.
+          </p>
+        </div>
+
+        <div class="grid">
+      <!-- Левая колонка: форма -->
+      <div class="card">
+        <h2>Параметры расчета</h2>
+
+        <div class="field">
+          <label class="label">Формат ввода</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="incomeMode" value="monthly" checked />
+              <span>Месячный доход</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="incomeMode" value="yearly" />
+              <span>Годовой доход</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="incomeInput">Сумма дохода, ₽</label>
+          <input
+            id="incomeInput"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Например: 250000"
+          />
+        </div>
+
+        <div class="field">
+          <label class="label" for="deductionInput">Налоговые вычеты за год, ₽</label>
+          <input
+            id="deductionInput"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Например: 50000"
+            value="0"
+          />
+        </div>
+
+        <div class="field">
+          <label class="label" for="roundMode">Округление</label>
+          <select id="roundMode">
+            <option value="2">До копеек</option>
+            <option value="0">До рублей</option>
+          </select>
+        </div>
+
+        <div class="buttons">
+          <button class="btn-primary" onclick="calculateTax()">Рассчитать</button>
+          <button class="btn-secondary" onclick="resetCalculator()">Сбросить</button>
+        </div>
+
+        <div id="errorBox" class="alert error"></div>
+
+        <div class="note">
+          <strong>Как работает калькулятор:</strong><br />
+          1. Вы вводите месячный или годовой доход.<br />
+          2. При необходимости указываете годовые вычеты.<br />
+          3. Калькулятор переводит доход в годовую базу и считает налог по ступеням прогрессивной шкалы.<br />
+          4. Вы видите сумму налога, чистый доход и детализацию по каждой ставке.
+        </div>
+      </div>
+
+      <!-- Правая колонка: результаты -->
+      <div class="card">
+        <h2>Результаты</h2>
+
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="result-label">Годовой доход</div>
+            <div class="result-value" id="annualIncomeResult">—</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">Налоговая база после вычетов</div>
+            <div class="result-value" id="taxBaseResult">—</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">НДФЛ за год</div>
+            <div class="result-value" id="annualTaxResult">—</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">Чистый доход за год</div>
+            <div class="result-value" id="annualNetResult">—</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">НДФЛ в месяц</div>
+            <div class="result-value small" id="monthlyTaxResult">—</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">Чистый доход в месяц</div>
+            <div class="result-value small" id="monthlyNetResult">—</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 0;">Детализация по ставкам</h3>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Диапазон базы</th>
+                <th>Ставка</th>
+                <th>Сумма в диапазоне</th>
+                <th>Налог</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownTable">
+              <tr>
+                <td colspan="4" class="td-muted">Сначала выполните расчет.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note">
+          Этот калькулятор рассчитан на базовый сценарий: доход физлица-резидента РФ по основной налоговой базе.
+          Для отдельных видов доходов могут действовать иные правила расчета.
+        </div>
+      </div>
+    </div>
+
+        <div class="footer-note">
+          Технически калькулятор написан без внешних библиотек: только HTML, CSS и JavaScript.
+          Его можно вставить в онлайн HTML-редактор, в виджет, на лендинг или в HTML-блок сайта.
+        </div>
+      </div>
+    </section>
+
+    <!-- Юридическая оговорка и границы применимости модели -->
+    <section id="about" class="about-section" aria-label="О проекте">
+      <div class="container">
+        <div class="note">
+          <strong>Важно:</strong> калькулятор отражает базовую модель НДФЛ физлица-резидента по основной базе.
+          Фактическая нагрузка зависит от режима налогообложения ИП, источников дохода и учёта. Перед решениями
+          ориентируйтесь на актуальное законодательство и при необходимости — на консультацию бухгалтера.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <p class="site-footer-copy">
+        <strong>НДФЛ для ИП</strong> — учебно-плановый калькулятор.
+        <a href="#hero">На главную</a> · <a href="#calculator">К расчёту</a>
+      </p>
+      <p class="site-footer-meta">Структура репозитория и запуск локально описаны в файле README.md.</p>
+    </div>
+  </footer>
+
+  <!--
+    Кнопка переключения темы: фиксирована в правом нижнем углу (см. класс .theme-toggle в <style>).
+    aria-label и aria-pressed обновляются скриптом для доступности.
+    Иконки: луна — перейти в тёмную тему, солнце — вернуться к светлой.
+  -->
+  <button
+    type="button"
+    id="themeToggle"
+    class="theme-toggle"
+    aria-label="Переключить на тёмную тему"
+    aria-pressed="false"
+    title="Тёмная тема"
+  >
+    <span class="icon-light" aria-hidden="true">🌙</span>
+    <span class="icon-dark" aria-hidden="true">☀️</span>
+  </button>
+
+  <script>
+    /* ---------- Тема оформления: светлая / тёмная ---------- */
+    var THEME_STORAGE_KEY = 'ndfl-calculator-theme';
+
+    /**
+     * Применяет тему к документу и обновляет кнопку и подсказку.
+     * @param {'light'|'dark'} theme
+     */
+    function applyTheme(theme) {
+      var root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch (e) {
+        /* localStorage может быть недоступен (режим инкогнито и т.п.) */
+      }
+
+      var btn = document.getElementById('themeToggle');
+      if (!btn) return;
+
+      var isDark = theme === 'dark';
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      btn.setAttribute(
+        'aria-label',
+        isDark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'
+      );
+      btn.setAttribute('title', isDark ? 'Светлая тема' : 'Тёмная тема');
+    }
+
+    /**
+     * Читает сохранённую тему или предпочтение системы (если ещё не выбирали).
+     */
+    function initTheme() {
+      var saved = null;
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY);
+      } catch (e) {}
+
+      if (saved === 'light' || saved === 'dark') {
+        applyTheme(saved);
+        return;
+      }
+
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+    }
+
+    function toggleTheme() {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    /*
+      ============================================
+      КАЛЬКУЛЯТОР НДФЛ С ПРОГРЕССИВНОЙ ШКАЛОЙ
+      ============================================
+
+      Логика:
+      - Пользователь вводит доход: месячный или годовой.
+      - Доход приводится к годовому значению.
+      - Из годового дохода вычитаются налоговые вычеты.
+      - Полученная налоговая база облагается по прогрессивной шкале.
+
+      Шкала:
+      1) до 2 400 000 руб.      -> 13%
+      2) 2 400 000 - 5 000 000  -> 15%
+      3) 5 000 000 - 20 000 000 -> 18%
+      4) 20 000 000 - 50 000 000 -> 20%
+      5) свыше 50 000 000       -> 22%
+
+      ВАЖНО:
+      - Ставка применяется не ко всей сумме дохода,
+        а только к той части, которая попадает в соответствующий диапазон.
+      - Это называется маржинальный или ступенчатый расчет.
+    */
+
+    // Массив налоговых диапазонов.
+    // Каждый диапазон задается нижней и верхней границей, а также ставкой.
+    const TAX_BRACKETS = [
+      { min: 0, max: 2400000, rate: 0.13 },
+      { min: 2400000, max: 5000000, rate: 0.15 },
+      { min: 5000000, max: 20000000, rate: 0.18 },
+      { min: 20000000, max: 50000000, rate: 0.20 },
+      { min: 50000000, max: Infinity, rate: 0.22 }
+    ];
+
+    /**
+     * Форматирование числа в рубли.
+     * @param {number} value - значение
+     * @param {number} fractionDigits - количество знаков после запятой
+     * @returns {string}
+     */
+    function formatRub(value, fractionDigits = 2) {
+      return new Intl.NumberFormat('ru-RU', {
+        style: 'currency',
+        currency: 'RUB',
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits
+      }).format(value);
+    }
+
+    /**
+     * Простое числовое форматирование без символа валюты.
+     * @param {number} value
+     * @param {number} fractionDigits
+     * @returns {string}
+     */
+    function formatNumber(value, fractionDigits = 2) {
+      return new Intl.NumberFormat('ru-RU', {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits
+      }).format(value);
+    }
+
+    /**
+     * Получить выбранный режим ввода:
+     * monthly = месячный доход
+     * yearly = годовой доход
+     */
+    function getIncomeMode() {
+      const selected = document.querySelector('input[name="incomeMode"]:checked');
+      return selected ? selected.value : 'monthly';
+    }
+
+    /**
+     * Показывает сообщение об ошибке.
+     * @param {string} message
+     */
+    function showError(message) {
+      const box = document.getElementById('errorBox');
+      box.textContent = message;
+      box.style.display = 'block';
+    }
+
+    /**
+     * Скрывает сообщение об ошибке.
+     */
+    function hideError() {
+      const box = document.getElementById('errorBox');
+      box.textContent = '';
+      box.style.display = 'none';
+    }
+
+    /**
+     * Основная функция прогрессивного расчета НДФЛ.
+     * @param {number} taxBase - налоговая база за год
+     * @returns {object}
+     */
+    function calculateProgressiveTax(taxBase) {
+      let totalTax = 0;
+      const breakdown = [];
+
+      for (const bracket of TAX_BRACKETS) {
+        // Если база не дошла до начала текущего диапазона — пропускаем.
+        if (taxBase <= bracket.min) continue;
+
+        // Определяем, сколько суммы попало в текущий диапазон.
+        const taxableInBracket = Math.min(taxBase, bracket.max) - bracket.min;
+
+        // На всякий случай проверяем, что сумма положительная.
+        if (taxableInBracket > 0) {
+          const taxForBracket = taxableInBracket * bracket.rate;
+          totalTax += taxForBracket;
+
+          breakdown.push({
+            rangeText: bracket.max === Infinity
+              ? `Свыше ${formatNumber(bracket.min, 0)} ₽`
+              : `${formatNumber(bracket.min, 0)} – ${formatNumber(bracket.max, 0)} ₽`,
+            rateText: `${(bracket.rate * 100).toFixed(0)}%`,
+            taxableAmount: taxableInBracket,
+            taxAmount: taxForBracket
+          });
+        }
+      }
+
+      return {
+        totalTax,
+        breakdown
+      };
+    }
+
+    /**
+     * Основная функция запуска расчета.
+     */
+    function calculateTax() {
+      hideError();
+
+      const incomeValue = parseFloat(document.getElementById('incomeInput').value);
+      const deductionValue = parseFloat(document.getElementById('deductionInput').value) || 0;
+      const roundMode = parseInt(document.getElementById('roundMode').value, 10);
+      const incomeMode = getIncomeMode();
+
+      // Базовые проверки валидности
+      if (isNaN(incomeValue) || incomeValue < 0) {
+        showError('Пожалуйста, введите корректную сумму дохода.');
+        return;
+      }
+
+      if (deductionValue < 0) {
+        showError('Сумма вычетов не может быть отрицательной.');
+        return;
+      }
+
+      // Приводим доход к годовому виду
+      const annualIncome = incomeMode === 'monthly'
+        ? incomeValue * 12
+        : incomeValue;
+
+      // База не может быть меньше нуля
+      const taxBase = Math.max(annualIncome - deductionValue, 0);
+
+      // Считаем налог по прогрессивной шкале
+      const result = calculateProgressiveTax(taxBase);
+
+      const annualTax = result.totalTax;
+      const annualNet = annualIncome - annualTax;
+      const monthlyTax = annualTax / 12;
+      const monthlyNet = annualNet / 12;
+
+      // Выводим результаты
+      document.getElementById('annualIncomeResult').textContent = formatRub(annualIncome, roundMode);
+      document.getElementById('taxBaseResult').textContent = formatRub(taxBase, roundMode);
+      document.getElementById('annualTaxResult').textContent = formatRub(annualTax, roundMode);
+      document.getElementById('annualNetResult').textContent = formatRub(annualNet, roundMode);
+      document.getElementById('monthlyTaxResult').textContent = formatRub(monthlyTax, roundMode);
+      document.getElementById('monthlyNetResult').textContent = formatRub(monthlyNet, roundMode);
+
+      renderBreakdown(result.breakdown, roundMode);
+    }
+
+    /**
+     * Отрисовка таблицы детализации.
+     * @param {Array} breakdown
+     * @param {number} roundMode
+     */
+    function renderBreakdown(breakdown, roundMode) {
+      const tbody = document.getElementById('breakdownTable');
+
+      if (!breakdown.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="td-muted">Налоговая база равна 0 ₽. Налог не начисляется.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = breakdown.map(item => `
+        <tr>
+          <td>${item.rangeText}</td>
+          <td>${item.rateText}</td>
+          <td>${formatRub(item.taxableAmount, roundMode)}</td>
+          <td>${formatRub(item.taxAmount, roundMode)}</td>
+        </tr>
+      `).join('');
+    }
+
+    /**
+     * Полный сброс формы и результатов.
+     */
+    function resetCalculator() {
+      document.getElementById('incomeInput').value = '';
+      document.getElementById('deductionInput').value = '0';
+      document.getElementById('roundMode').value = '2';
+      document.querySelector('input[name="incomeMode"][value="monthly"]').checked = true;
+
+      hideError();
+
+      document.getElementById('annualIncomeResult').textContent = '—';
+      document.getElementById('taxBaseResult').textContent = '—';
+      document.getElementById('annualTaxResult').textContent = '—';
+      document.getElementById('annualNetResult').textContent = '—';
+      document.getElementById('monthlyTaxResult').textContent = '—';
+      document.getElementById('monthlyNetResult').textContent = '—';
+
+      document.getElementById('breakdownTable').innerHTML = `
+        <tr>
+          <td colspan="4" class="td-muted">Сначала выполните расчет.</td>
+        </tr>
+      `;
+    }
+
+    /*
+      Дополнительно: можно запускать расчет по Enter
+      для удобства в онлайн-калькуляторе.
+    */
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        calculateTax();
+      }
+    });
+
+    /*
+      Скрипт подключён в конце body: DOM уже разобран, можно сразу применить тему
+      и повесить обработчик на кнопку (меньше мигания при тёмной теме из localStorage).
+    */
+    initTheme();
+    (function attachThemeToggle() {
+      var themeBtn = document.getElementById('themeToggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', toggleTheme);
+      }
+    })();
+  </script>
+</body>
+</html>
